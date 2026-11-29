@@ -45,16 +45,18 @@ export interface PostResponse {
     publishedAt: string | null;
     syncedAt: string | null;
   }>;
-  metrics?: {
-    [platform: string]: {
-      impressions: number;
-      likes: number;
-      shares: number;
-      comments: number;
-      clicks: number;
-      engagementRate: number;
-    };
-  };
+  /** Latest Postiz metrics for each platform targeted by this post. */
+  metrics?: Array<{
+    platform: string;
+    impressions: number;
+    likes: number;
+    shares: number;
+    comments: number;
+    clicks: number;
+    engagementRate: string | null;
+    platformDetails: Record<string, unknown>;
+    syncedAt: string;
+  }>;
 }
 
 export interface MediaUploadRequest {

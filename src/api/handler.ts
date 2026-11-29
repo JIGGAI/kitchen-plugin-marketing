@@ -407,14 +407,21 @@ export async function handleRequest(req: PluginRequest, ctx: KitchenPluginContex
       // says `scheduled` locally — a push can fail and leave the status behind.
       const pageIds = posts.map((p) => p.id);
       const publishesByPost = new Map<string, Array<{ platform: string; externalId: string; integrationId: string; publishedAt: string | null; syncedAt: string | null }>>();
+      const metricsByPost = new Map<string, PostResponse['metrics']>();
       if (pageIds.length) {
-        const publishRows = await db
-          .select()
-          .from(schema.postPlatformPublishes)
-          .where(and(
-            eq(schema.postPlatformPublishes.teamId, teamId),
-            inArray(schema.postPlatformPublishes.postId, pageIds),
-          ));
+        const [publishRows, metricRows] = await Promise.all([
+          db
+            .select()
+            .from(schema.postPlatformPublishes)
+            .where(and(
+              eq(schema.postPlatformPublishes.teamId, teamId),
+              inArray(schema.postPlatformPublishes.postId, pageIds),
+            )),
+          db
+            .select()
+            .from(schema.postMetrics)
+            .where(inArray(schema.postMetrics.postId, pageIds)),
+        ]);
         for (const row of publishRows) {
           const list = publishesByPost.get(row.postId) || [];
           list.push({
@@ -425,6 +432,21 @@ export async function handleRequest(req: PluginRequest, ctx: KitchenPluginContex
             syncedAt: row.syncedAt,
           });
           publishesByPost.set(row.postId, list);
+        }
+        for (const row of metricRows) {
+          const list = metricsByPost.get(row.postId) || [];
+          list.push({
+            platform: row.platform,
+            impressions: row.impressions || 0,
+            likes: row.likes || 0,
+            comments: row.comments || 0,
+            shares: row.shares || 0,
+            clicks: row.clicks || 0,
+            engagementRate: row.engagementRate,
+            platformDetails: row.platformDetails ? JSON.parse(row.platformDetails) : {},
+            syncedAt: row.syncedAt,
+          });
+          metricsByPost.set(row.postId, list);
         }
       }
 
@@ -444,6 +466,8 @@ export async function handleRequest(req: PluginRequest, ctx: KitchenPluginContex
         // Always an array (never undefined) so a consumer can distinguish
         // "nothing is booked" from "this build doesn't report bookings".
         publishes: publishesByPost.get(post.id) || [],
+        // Cards can render analytics without making one request per post.
+        metrics: metricsByPost.get(post.id) || [],
       }));
 
       const payload: PaginatedResponse<PostResponse> = {
