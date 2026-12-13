@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeGenerationError } from './drivers';
+import { buildKlingVideoArgs, normalizeGenerationError } from './drivers';
+
+describe('buildKlingVideoArgs', () => {
+  it('requires generated audio for text-to-video', () => {
+    const args = buildKlingVideoArgs({
+      prompt: 'Fresh fade reveal with natural shop ambience and clipper sounds',
+      outputDir: '/tmp/output',
+      duration: '10',
+      aspectRatio: '9:16',
+    });
+
+    expect(args).toContain('--sound');
+    expect(args[args.indexOf('--sound') + 1]).toBe('on');
+    expect(args).not.toContain('--image');
+  });
+
+  it('requires generated audio for image-to-video', () => {
+    const args = buildKlingVideoArgs({
+      prompt: 'Animate the shop scene with natural room tone',
+      sourcePath: '/tmp/source.jpg',
+      outputDir: '/tmp/output',
+      duration: '10',
+      aspectRatio: '9:16',
+    });
+
+    expect(args.slice(args.indexOf('--image'), args.indexOf('--image') + 2)).toEqual([
+      '--image',
+      '/tmp/source.jpg',
+    ]);
+    expect(args.slice(args.indexOf('--sound'), args.indexOf('--sound') + 2)).toEqual([
+      '--sound',
+      'on',
+    ]);
+  });
+});
 
 describe('normalizeGenerationError', () => {
   it('turns Kling insufficient-balance failures into an operator-facing message', () => {
