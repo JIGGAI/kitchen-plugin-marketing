@@ -126,6 +126,25 @@ export function normalizeGenerationError(error: unknown): Error {
   return error instanceof Error ? error : new Error(message);
 }
 
+export function buildKlingVideoArgs(options: {
+  prompt: string;
+  outputDir: string;
+  duration: string;
+  aspectRatio: string;
+  sourcePath?: string;
+}): string[] {
+  const args = ['--prompt', options.prompt];
+  if (options.sourcePath) args.push('--image', options.sourcePath);
+  args.push(
+    '--output_dir', options.outputDir,
+    '--duration', options.duration,
+    '--aspect_ratio', options.aspectRatio,
+    '--mode', 'pro',
+    '--sound', 'on',
+  );
+  return args;
+}
+
 export async function generateImage(
   sourcePath: string,
   prompt: string,
@@ -245,14 +264,13 @@ export async function generateVideo(
 
   let stdout = '';
   try {
-    ({ stdout } = await spawnScript('node', scriptPath, [
-      '--prompt', prompt,
-      '--image', sourcePath,
-      '--output_dir', outputDir,
-      '--duration', duration,
-      '--aspect_ratio', aspectRatio,
-      '--mode', 'pro',
-    ], {
+    ({ stdout } = await spawnScript('node', scriptPath, buildKlingVideoArgs({
+      prompt,
+      sourcePath,
+      outputDir,
+      duration,
+      aspectRatio,
+    }), {
       cwd: outputDir,
       env: {
         ...configEnv,
@@ -315,13 +333,12 @@ export async function generateVideoFromPrompt(
 
   let stdout = '';
   try {
-    ({ stdout } = await spawnScript('node', scriptPath, [
-      '--prompt', prompt,
-      '--output_dir', outputDir,
-      '--duration', duration,
-      '--aspect_ratio', aspectRatio,
-      '--mode', 'pro',
-    ], {
+    ({ stdout } = await spawnScript('node', scriptPath, buildKlingVideoArgs({
+      prompt,
+      outputDir,
+      duration,
+      aspectRatio,
+    }), {
       cwd: outputDir,
       env: {
         ...configEnv,
