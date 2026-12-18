@@ -7,6 +7,7 @@ export { InstagramDriver } from './instagram-driver';
 export { FacebookDriver } from './facebook-driver';
 export { LinkedInDriver } from './linkedin-driver';
 export { TikTokDriver } from './tiktok-driver';
+export { GoogleBusinessDriver } from './google-business-driver';
 export { DiscordDriver } from './discord-driver';
 export { TelegramDriver } from './telegram-driver';
 
@@ -16,6 +17,7 @@ import { InstagramDriver } from './instagram-driver';
 import { FacebookDriver } from './facebook-driver';
 import { LinkedInDriver } from './linkedin-driver';
 import { TikTokDriver } from './tiktok-driver';
+import { GoogleBusinessDriver } from './google-business-driver';
 import { DiscordDriver } from './discord-driver';
 import { TelegramDriver } from './telegram-driver';
 
@@ -28,13 +30,16 @@ const DRIVER_MAP: Record<string, DriverClass> = {
   facebook: FacebookDriver,
   linkedin: LinkedInDriver,
   tiktok: TikTokDriver,
+  gmb: GoogleBusinessDriver,
+  'google-business': GoogleBusinessDriver,
+  google_business: GoogleBusinessDriver,
   discord: DiscordDriver,
   telegram: TelegramDriver,
 };
 
 /** Get all registered platform names */
 export function getPlatforms(): string[] {
-  return ['x', 'instagram', 'facebook', 'linkedin', 'tiktok', 'discord', 'telegram'];
+  return ['x', 'instagram', 'facebook', 'linkedin', 'tiktok', 'google_business', 'discord', 'telegram'];
 }
 
 /** Create a driver for a specific platform */
@@ -42,6 +47,18 @@ export function createDriver(platform: string, config: DriverConfig): PostingDri
   const Cls = DRIVER_MAP[platform.toLowerCase()];
   if (!Cls) return null;
   return new Cls(config);
+}
+
+/** Normalize workflow platform keys and Postiz provider identifiers. */
+export function canonicalPlatform(platform: string): string {
+  const normalized = String(platform || '')
+    .toLowerCase()
+    .replace(/-standalone$/, '')
+    .replace(/-page$/, '');
+  if (normalized === 'gmb' || normalized === 'google-business' || normalized === 'google_business') {
+    return 'google_business';
+  }
+  return normalized;
 }
 
 /**
@@ -155,6 +172,8 @@ export function createAllDrivers(sources: BackendSources): PostingDriver[] {
 /** Map a Postiz integration identifier to our normalized platform key */
 function postizIdentifierToPlatform(identifier: string): string | null {
   if (!identifier) return null;
+  const canonical = canonicalPlatform(identifier);
+  if (canonical === 'google_business') return canonical;
   if (identifier === 'x' || identifier === 'twitter') return 'x';
   if (identifier.startsWith('instagram')) return 'instagram';
   if (identifier.startsWith('facebook')) return 'facebook';

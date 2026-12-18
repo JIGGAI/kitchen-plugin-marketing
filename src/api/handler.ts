@@ -6,7 +6,7 @@ import { homedir } from 'os';
 import type { KitchenPluginContext } from './types-kitchen';
 import { initializeDatabase, encryptCredentials, decryptCredentials } from '../db';
 import * as schema from '../db/schema';
-import { createAllDrivers, createDriver, getPlatforms, type BackendSources, type PostContent } from '../drivers';
+import { canonicalPlatform, createAllDrivers, createDriver, getPlatforms, type BackendSources, type PostContent } from '../drivers';
 import { getPostizIntegrations, postizDeletePost, postizListPosts } from '../drivers/postiz-backend';
 import { shouldCascadeToPostiz } from './postiz-cascade-policy';
 import { buildAuditRow, diffFields, parseActor, recordAudit } from './post-audit';
@@ -1079,8 +1079,6 @@ export async function handleRequest(req: PluginRequest, ctx: KitchenPluginContex
               //   2. team defaultAccounts[platform] as fallback
               // This replaces the old behavior of re-publishing to the SAME
               // pairs as before, which dropped account changes on the floor.
-              const canonicalPlatform = (id: string) =>
-                String(id || '').toLowerCase().replace(/-standalone$/, '').replace(/-page$/, '');
               const integrations = sources._postizIntegrations || await getPostizIntegrations(sources.postiz);
               const integById = new Map(integrations.map((i: any) => [String(i.id), i]));
 
