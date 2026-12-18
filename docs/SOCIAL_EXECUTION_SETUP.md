@@ -87,6 +87,10 @@ The editor's handoff account picker derives its target platform from the target 
 | `social-post-to-google-business-v1` | `google-business` |
 | `social-execution-from-handoff` | *(no match → no picker)* |
 
+Google Business Profile is returned by Postiz with the provider identifier
+`gmb`. The marketing plugin normalizes `gmb`, `google-business`, and
+`google_business` to the workflow platform key `google_business`.
+
 **If you add a new per-platform workflow**, name it `social-post-to-<platform>-v<N>` so the editor picks it up automatically. Otherwise the handoff node pointing to it will have no account picker.
 
 Postiz variants (`instagram` vs `instagram-standalone`, `facebook` vs `facebook-page`, `linkedin` vs `linkedin-page`) collapse to the same canonical platform in the picker, so all connected accounts for that platform appear together. The raw Postiz identifier is still preserved per-account and used at publish time so the right `__type` is sent to Postiz.
@@ -137,6 +141,19 @@ When you open a handoff node in the Kitchen workflow editor:
 | Plugin not installed on this team | Picker shows "Loading…" then disappears (fetch returns 404) |
 
 Accounts are grouped by **canonical platform**. Variant accounts (e.g. `instagram-standalone`) show their raw identifier in parentheses in the list so operators can tell them apart.
+
+### Connect Google Business Profile
+
+1. In Postiz, choose **Add Channel → Google My Business**.
+2. Complete Google OAuth with an account that manages the intended Hair
+   Mechanix Business Profile location, then select the location.
+3. Return to the marketing plugin Accounts tab and refresh/detect accounts.
+4. Confirm the integration list includes `identifier: "gmb"` and the driver
+   status endpoint reports `platform: "google_business"` and `connected: true`.
+
+Standard GBP updates use `topicType: "STANDARD"` by default. GBP accepts text
+with zero or one image and does not accept video, so coordinated video-day
+bundles must omit GBP.
 
 ---
 

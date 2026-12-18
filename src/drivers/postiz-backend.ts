@@ -48,6 +48,7 @@ const DEFAULT_PLATFORM_SETTINGS: Record<string, Record<string, unknown>> = {
   'instagram': { __type: 'instagram', post_type: 'post', is_trial_reel: false, collaborators: [] },
   'instagram-standalone': { __type: 'instagram-standalone', post_type: 'post', is_trial_reel: false, collaborators: [] },
   'facebook': { __type: 'facebook' },
+  'gmb': { __type: 'gmb', topicType: 'STANDARD', callToActionType: 'NONE' },
   'linkedin': { __type: 'linkedin' },
   'linkedin-page': { __type: 'linkedin-page' },
   'threads': { __type: 'threads' },
